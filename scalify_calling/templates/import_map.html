@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Map columns · Scalify Agency{% endblock %}
+{% block content %}
+<p class="eyebrow">{{ batch.original_name }}</p>
+<h1>Map columns</h1>
+{% if batch.force_example %}
+<p class="alert alert-secondary">Every row from this file will be stored as a fictional example, including rows that omit the example column.</p>
+{% endif %}
+{% if form_error %}<div class="alert alert-danger">{{ form_error }}</div>{% endif %}
+<form method="post" action="/import/{{ batch.token }}/map" class="form-card">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  {% for field in fields %}
+  <div class="row g-2 align-items-center mb-2">
+    <label class="col-md-4 col-form-label" for="map_{{ field }}">{{ field }}{% if field in ["name", "phone"] %} (required){% endif %}</label>
+    <div class="col-md-8">
+      <select class="form-select" id="map_{{ field }}" name="map_{{ field }}">
+        <option value="">Not in file</option>
+        {% for header in headers %}
+        <option value="{{ header }}" {% if mapping.get(field) == header %}selected{% endif %}>{{ header }}</option>
+        {% endfor %}
+      </select>
+    </div>
+  </div>
+  {% endfor %}
+  <div class="mt-3">
+    <label class="form-label" for="default_region">Country for numbers that do not include a country code</label>
+    <select class="form-select" id="default_region" name="default_region">
+      <option value="">No default — those rows must include +</option>
+      {% for code, label in regions %}
+      <option value="{{ code }}" {% if batch.default_region == code %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+    <div class="form-text">The United States is not assumed. Numbers that already start with + keep their own country code.</div>
+  </div>
+  <button class="btn btn-primary mt-3" type="submit">Preview import</button>
+</form>
+{% endblock %}

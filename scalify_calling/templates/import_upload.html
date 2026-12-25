@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Import leads · Scalify Agency{% endblock %}
+{% block content %}
+<p class="eyebrow">CSV import</p>
+<h1>Import leads</h1>
+<p>Upload a comma-separated UTF-8 file up to 1 MB. Import never places a call. Preview the rows before they are saved.</p>
+{% if form_error %}<div class="alert alert-danger">{{ form_error }}</div>{% endif %}
+<form method="post" action="/import" enctype="multipart/form-data" class="form-card">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <label class="form-label" for="file">CSV file</label>
+  <input class="form-control" id="file" name="file" type="file" accept=".csv,text/csv" required>
+  <button class="btn btn-primary mt-3" type="submit">Upload and map columns</button>
+</form>
+<form method="post" action="/import/example" class="mt-4">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <p>The bundled file contains fictional people and reserved example numbers. Those rows are marked so they cannot be used for live calls.</p>
+  <button class="btn btn-outline-primary" type="submit">Use the fictional example file</button>
+</form>
+{% endblock %}

@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block title %}Leads · Scalify Agency{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-end flex-wrap gap-3 mb-3">
+  <div>
+    <p class="eyebrow">Lead management</p>
+    <h1>Leads</h1>
+  </div>
+  <a class="btn btn-primary" href="/leads/new">Add lead</a>
+</div>
+{% if filters.created is defined %}
+<p class="alert alert-success">Imported {{ filters.created }} new, updated {{ filters.updated }}, skipped {{ filters.skipped }}, and left {{ filters.invalid }} invalid rows out. No calls were placed.</p>
+{% endif %}
+<form class="row g-2 mb-4" method="get">
+  <div class="col-md-4">
+    <label class="form-label" for="q">Search</label>
+    <input class="form-control" id="q" name="q" value="{{ filters.q }}">
+  </div>
+  <div class="col-md-2">
+    <label class="form-label" for="status">Status</label>
+    <select class="form-select" id="status" name="status">
+      <option value="">Any</option>
+      {% for status in statuses %}
+      <option value="{{ status }}" {% if filters.status == status %}selected{% endif %}>{{ status_labels.get(status, status) }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="col-md-2">
+    <label class="form-label" for="service">Service</label>
+    <select class="form-select" id="service" name="service">
+      <option value="">Any</option>
+      {% for code, label in services %}
+      <option value="{{ code }}" {% if filters.service == code %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="col-md-2">
+    <label class="form-label" for="permission">Permission</label>
+    <select class="form-select" id="permission" name="permission">
+      <option value="">Any</option>
+      {% for permission in permissions %}
+      <option value="{{ permission }}" {% if filters.permission == permission %}selected{% endif %}>{{ permission }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="col-md-2">
+    <label class="form-label" for="dnc">Do not contact</label>
+    <select class="form-select" id="dnc" name="dnc">
+      <option value="">Any</option>
+      <option value="yes" {% if filters.dnc == "yes" %}selected{% endif %}>Yes</option>
+      <option value="no" {% if filters.dnc == "no" %}selected{% endif %}>No</option>
+    </select>
+  </div>
+  <div class="col-md-2">
+    <label class="form-label" for="example">Example records</label>
+    <select class="form-select" id="example" name="example">
+      <option value="">Any</option>
+      <option value="yes" {% if filters.example == "yes" %}selected{% endif %}>Fictional only</option>
+      <option value="no" {% if filters.example == "no" %}selected{% endif %}>Exclude fictional</option>
+    </select>
+  </div>
+  <div class="col-md-2 d-flex align-items-end">
+    <button class="btn btn-outline-primary" type="submit">Apply filters</button>
+  </div>
+</form>
+{% if leads %}
+<div class="table-responsive">
+  <table class="table align-middle">
+    <thead>
+      <tr><th>ID</th><th>Name</th><th>Phone</th><th>Service</th><th>Permission</th><th>Status</th></tr>
+    </thead>
+    <tbody>
+      {% for lead in leads %}
+      <tr>
+        <td>{{ lead.id }}</td>
+        <td><a href="/leads/{{ lead.id }}">{{ lead.name }}</a>{% if lead.example_record %} <span class="badge text-bg-secondary">Fictional</span>{% endif %}</td>
+        <td>{{ lead.phone_e164 }}</td>
+        <td>{{ service_labels.get(lead.service_needed, "—") }}</td>
+        <td>{{ lead.contact_permission }}{% if lead.do_not_contact %} · do not contact{% endif %}</td>
+        <td>{{ status_labels.get(lead.status, lead.status) }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<p class="empty-state">No leads match these filters.</p>
+{% endif %}
+{% endblock %}

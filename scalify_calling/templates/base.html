@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>{% block title %}Scalify Agency{% endblock %}</title>
+  <link rel="stylesheet" href="/static/bootstrap.min.css">
+  <link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+  <header class="brand-bar">
+    <div class="container-xl d-flex flex-wrap align-items-center justify-content-between gap-3">
+      <a class="brand" href="/">Scalify Agency</a>
+      <nav class="nav-links">
+        <a href="/">Dashboard</a>
+        <a href="/leads">Leads</a>
+        <a href="/import">Import</a>
+        <a href="/calls">Call history</a>
+        <a href="/api-explorer">API</a>
+      </nav>
+    </div>
+  </header>
+  {% if settings.dry_run %}
+  <div class="mode-banner mode-simulation" role="status">Simulation mode. Calls recorded here are local test records. Live calling is off.</div>
+  {% else %}
+  <div class="mode-banner mode-live" role="status">Live test mode. A confirmed action can place one paid call to an allowlisted number. Simulated records stay labelled separately.</div>
+  {% endif %}
+  <main class="container-xl py-4">
+    {% if notice %}
+    <div class="alert alert-success">{{ notice }}</div>
+    {% endif %}
+    {% block content %}{% endblock %}
+  </main>
+  <footer class="site-footer">
+    <div class="container-xl">
+      Localhost access does not keep customer information offline. A live call sends the destination number and the name, company, and service variables to Retell.
+    </div>
+  </footer>
+  <script src="/static/bootstrap.bundle.min.js"></script>
+  <script src="/static/app.js"></script>
+</body>
+</html>

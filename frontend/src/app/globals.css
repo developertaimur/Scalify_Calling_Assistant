@@ -1,0 +1,38 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --background: #f1f5f9;
+  --foreground: #0f172a;
+  --navy: #0b1f3a;
+  --accent: #0f766e;
+}
+
+body {
+  color: var(--foreground);
+  background: var(--background);
+  font-family: "Source Sans 3", "Segoe UI", ui-sans-serif, system-ui, -apple-system, sans-serif;
+}
+
+h1,
+h2,
+h3 {
+  font-family: "IBM Plex Sans", "Segoe UI", ui-sans-serif, system-ui, sans-serif;
+  letter-spacing: -0.01em;
+}
+
+code {
+  font-size: 0.85em;
+}
+
+/* Compact readable tables */
+.table-compact th {
+  @apply px-3 py-2 text-left text-[11px] font-semibold uppercase tracking-wide text-slate-500;
+}
+.table-compact td {
+  @apply px-3 py-2.5 align-middle text-sm text-slate-800;
+}
+.table-compact tbody tr {
+  @apply border-t border-slate-100;
+}

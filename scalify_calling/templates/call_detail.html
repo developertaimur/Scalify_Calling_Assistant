@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Call {{ attempt.public_id }} · Scalify Agency{% endblock %}
+{% block content %}
+<p class="eyebrow">Call attempt {{ attempt.id }}</p>
+<h1>{{ attempt.public_id }}</h1>
+<p><span class="badge-mode badge-{{ attempt.mode }}">{{ "Simulated record" if attempt.mode == "simulation" else "Live test" }}</span></p>
+{% if attempt.mode == "simulation" %}
+<div class="alert alert-success">This transcript and summary were created locally. They are not Retell results.</div>
+{% endif %}
+{% if form_error %}
+<div class="alert alert-danger">{{ form_error }}</div>
+{% endif %}
+<dl class="detail-grid">
+  <div><dt>Lead</dt><dd><a href="/leads/{{ attempt.lead.id }}">{{ attempt.lead.name }}</a></dd></div>
+  <div><dt>Destination</dt><dd>{{ attempt.to_number }}</dd></div>
+  <div><dt>Originating number</dt><dd>{{ attempt.from_number or "—" }}</dd></div>
+  <div><dt>Retell call ID</dt><dd>{{ attempt.retell_call_id or "—" }}</dd></div>
+  <div><dt>Technical status</dt><dd>{{ technical_labels.get(attempt.technical_status, attempt.technical_status) }}</dd></div>
+  <div><dt>Provider status</dt><dd>{{ attempt.provider_status or "—" }}</dd></div>
+  <div><dt>Business outcome</dt><dd>{{ business_labels.get(attempt.business_outcome, attempt.business_outcome) }}</dd></div>
+  <div><dt>Interest</dt><dd>{{ business_labels.get(attempt.interest_outcome, attempt.interest_outcome) }}</dd></div>
+  <div><dt>Service requested</dt><dd>{{ service_label }}</dd></div>
+  <div><dt>Started</dt><dd>{{ format_utc(attempt.started_at) }}</dd></div>
+  <div><dt>Ended</dt><dd>{{ format_utc(attempt.ended_at) }}</dd></div>
+  <div><dt>Duration</dt><dd>{{ duration_label(attempt.duration_ms) }}</dd></div>
+  <div><dt>Disconnection reason</dt><dd>{{ attempt.disconnection_reason or "—" }}</dd></div>
+  <div><dt>Analysis</dt><dd>{{ attempt.analysis_state }}</dd></div>
+  <div><dt>Callback preference</dt><dd>{{ attempt.callback_preference or "—" }}{% if attempt.interest_outcome == "callback_requested" %} <span class="text-muted">This is not a booked appointment.</span>{% endif %}</dd></div>
+  <div><dt>Callback timezone</dt><dd>{{ attempt.callback_timezone or "—" }}</dd></div>
+  <div><dt>Error</dt><dd>{{ attempt.error_category or "—" }}{% if attempt.error_detail %} — {{ attempt.error_detail }}{% endif %}</dd></div>
+</dl>
+<h2 class="section-label">Summary</h2>
+<p class="notes">{{ attempt.summary or "Pending, unknown, or unavailable." }}</p>
+<h2 class="section-label">Transcript</h2>
+<pre class="transcript">{{ attempt.transcript or "Pending, unknown, or unavailable." }}</pre>
+{% if attempt.mode == "live" and attempt.retell_call_id %}
+<form method="post" action="/calls/{{ attempt.id }}/refresh" class="mt-3">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <button class="btn btn-outline-primary" type="submit">Refresh call status</button>
+</form>
+<p class="form-text">Reads the call from Retell. This does not place another call.</p>
+{% endif %}
+{% if attempt.mode == "live" and attempt.technical_status in ["dispatching", "uncertain", "needs_review"] and not attempt.retell_call_id %}
+<section class="panel panel-live mt-4">
+  <h2>Reconcile this attempt</h2>
+  <p>The outcome of the create request is not confirmed. Reconciliation sends the same idempotency key once. It is not an automatic retry.</p>
+  <form method="post" action="/calls/{{ attempt.id }}/reconcile">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <button class="btn btn-outline-danger" type="submit">Reconcile with the same idempotency key</button>
+  </form>
+  <form method="post" action="/calls/{{ attempt.id }}/release" class="mt-3">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <div class="form-check mb-2">
+      <input class="form-check-input" type="checkbox" id="confirm_absent" name="confirm_absent" value="yes" required>
+      <label class="form-check-label" for="confirm_absent">I checked Retell and confirmed this attempt did not create a call.</label>
+    </div>
+    <button class="btn btn-outline-secondary" type="submit">Close attempt after review</button>
+  </form>
+</section>
+{% endif %}
+{% endblock %}

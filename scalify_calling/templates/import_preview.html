@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Preview import · Scalify Agency{% endblock %}
+{% block content %}
+<p class="eyebrow">Preview</p>
+<h1>Review {{ preview.rows|length }} rows</h1>
+<p>{{ preview.valid_count }} rows can be saved. {{ preview.error_count }} rows have errors and will be left out. No calls will be placed.</p>
+{% if preview.file_errors %}
+<div class="alert alert-danger"><ul class="mb-0">{% for error in preview.file_errors %}<li>{{ error }}</li>{% endfor %}</ul></div>
+{% endif %}
+{% if form_error %}<div class="alert alert-danger">{{ form_error }}</div>{% endif %}
+<div class="table-responsive">
+  <table class="table align-middle">
+    <thead>
+      <tr><th>Line</th><th>Name</th><th>Stored number</th><th>Region</th><th>Result</th></tr>
+    </thead>
+    <tbody>
+      {% for row in preview.rows %}
+      <tr>
+        <td>{{ row.line_number }}</td>
+        <td>{{ row.raw.name }}</td>
+        <td>{{ row.phone_e164 or "—" }}</td>
+        <td>{{ row.phone_region or "—" }}</td>
+        <td>
+          {% if row.errors %}
+          <ul class="mb-0">{% for error in row.errors %}<li>{{ error }}</li>{% endfor %}</ul>
+          {% elif row.duplicate %}
+          Duplicate of {% if row.existing_lead_id %}lead {{ row.existing_lead_id }}{% else %}another row in this file{% endif %}.
+          {% else %}
+          Ready to add
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% if preview.valid_count and not preview.file_errors %}
+<form method="post" action="/import/{{ batch.token }}/commit" class="form-card">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <fieldset>
+    <legend class="form-label">If the phone number already exists</legend>
+    <div class="form-check">
+      <input class="form-check-input" type="radio" name="duplicate_policy" id="skip" value="skip" required>
+      <label class="form-check-label" for="skip">Skip existing leads</label>
+    </div>
+    <div class="form-check">
+      <input class="form-check-input" type="radio" name="duplicate_policy" id="update" value="update">
+      <label class="form-check-label" for="update">Update existing leads from the mapped columns</label>
+    </div>
+  </fieldset>
+  <p class="form-text">Update does not clear a do-not-contact flag and does not place a call. A fictional flag is kept once set.</p>
+  <button class="btn btn-primary mt-3" type="submit">Import rows</button>
+</form>
+{% endif %}
+{% endblock %}

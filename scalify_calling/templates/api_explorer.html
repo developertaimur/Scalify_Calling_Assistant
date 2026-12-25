@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}API · Scalify Agency{% endblock %}
+{% block content %}
+<p class="eyebrow">Backend APIs</p>
+<h1>API explorer</h1>
+<p>The dashboard screens stay available. New product work should prefer the versioned JSON APIs.</p>
+<ul>
+  <li><a href="/docs">OpenAPI docs</a> (development only)</li>
+  <li><code>GET /api/v1/health</code></li>
+  <li><code>GET/POST /api/v1/leads</code></li>
+  <li><code>POST /api/v1/leads/{id}/simulate</code></li>
+  <li><code>POST /api/v1/leads/{id}/call</code></li>
+  <li><code>GET/POST /api/v1/suppressions</code></li>
+  <li><code>POST /api/v1/campaigns/.../start|pause|resume|stop</code></li>
+  <li><code>GET /api/v1/handoffs/{id}</code></li>
+  <li>Retell tools: <code>/api/retell/tools/opt_out</code>, <code>/api/retell/tools/save_handoff</code></li>
+</ul>
+<p class="form-text">Worker process: <code>.\.venv\Scripts\python.exe -m scalify_calling.worker</code></p>
+{% endblock %}

@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% block title %}{{ "Edit lead" if lead else "Add lead" }} · Scalify Agency{% endblock %}
+{% block content %}
+<p class="eyebrow">Lead management</p>
+<h1>{{ "Edit lead " ~ lead.id if lead else "Add lead" }}</h1>
+{% if errors %}
+<div class="alert alert-danger">
+  <ul class="mb-0">{% for error in errors %}<li>{{ error }}</li>{% endfor %}</ul>
+</div>
+{% endif %}
+<form method="post" action="{{ '/leads/' ~ lead.id if lead else '/leads' }}" class="form-card">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <div class="row g-3">
+    <div class="col-md-6">
+      <label class="form-label" for="name">Customer name</label>
+      <input class="form-control" id="name" name="name" required maxlength="200" value="{{ values.name }}">
+    </div>
+    <div class="col-md-6">
+      <label class="form-label" for="company">Company</label>
+      <input class="form-control" id="company" name="company" maxlength="200" value="{{ values.company }}">
+    </div>
+    <div class="col-md-6">
+      <label class="form-label" for="phone">Phone number</label>
+      <input class="form-control" id="phone" name="phone" required value="{{ values.phone }}" placeholder="+12015550123">
+      <div class="form-text">Use E.164 with a leading +. A number without a country code is parsed only with the country selected below.</div>
+    </div>
+    <div class="col-md-6">
+      <label class="form-label" for="parse_country">Country for numbers without a country code</label>
+      <select class="form-select" id="parse_country" name="parse_country">
+        <option value="">No default — the number must include +</option>
+        {% for code, label in regions %}
+        <option value="{{ code }}" {% if values.parse_country == code %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-6">
+      <label class="form-label" for="service_needed">Service needed</label>
+      <select class="form-select" id="service_needed" name="service_needed">
+        <option value="">Not specified</option>
+        {% for code, label in services %}
+        <option value="{{ code }}" {% if values.service_needed == code %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-3">
+      <label class="form-label" for="country">Stated country</label>
+      <select class="form-select" id="country" name="country">
+        <option value="">Not provided</option>
+        {% for code, label in regions %}
+        <option value="{{ code }}" {% if values.country == code %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+      <div class="form-text">Stored only when you choose it. It is not inferred from the phone number.</div>
+    </div>
+    <div class="col-md-3">
+      <label class="form-label" for="timezone_name">IANA timezone</label>
+      <input class="form-control" id="timezone_name" name="timezone_name" list="timezones" value="{{ values.timezone_name }}" placeholder="America/New_York">
+      <datalist id="timezones">
+        {% for zone in timezones %}<option value="{{ zone }}"></option>{% endfor %}
+      </datalist>
+      <div class="form-text">Leave blank until the timezone is confirmed. Country does not set this.</div>
+    </div>
+    <div class="col-md-4">
+      <label class="form-label" for="contact_permission">Contact permission</label>
+      <select class="form-select" id="contact_permission" name="contact_permission">
+        {% for permission in permissions %}
+        <option value="{{ permission }}" {% if values.contact_permission == permission %}selected{% endif %}>{{ permission }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-4">
+      <label class="form-label" for="permission_source">Permission source</label>
+      <input class="form-control" id="permission_source" name="permission_source" maxlength="200" value="{{ values.permission_source }}">
+    </div>
+    <div class="col-md-4">
+      <label class="form-label" for="permission_date">Permission date</label>
+      <input class="form-control" id="permission_date" name="permission_date" type="date" value="{{ values.permission_date }}">
+    </div>
+    <div class="col-md-4">
+      <label class="form-label" for="status">Status</label>
+      <select class="form-select" id="status" name="status">
+        {% for status in statuses %}
+        <option value="{{ status }}" {% if values.status == status %}selected{% endif %}>{{ status_labels.get(status, status) }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-12">
+      <label class="form-label" for="notes">Notes</label>
+      <textarea class="form-control" id="notes" name="notes" rows="4" maxlength="5000">{{ values.notes }}</textarea>
+      <div class="form-text">Notes stay in this database. They are customer data and are not sent to the voice agent.</div>
+    </div>
+    <div class="col-md-6">
+      <div class="form-check">
+        <input class="form-check-input" type="checkbox" id="do_not_contact" name="do_not_contact" value="yes" {% if values.do_not_contact %}checked{% endif %}>
+        <label class="form-check-label" for="do_not_contact">Do not contact</label>
+      </div>
+    </div>
+    <div class="col-md-6">
+      <div class="form-check">
+        <input class="form-check-input" type="checkbox" id="example_record" name="example_record" value="yes" {% if values.example_record %}checked{% endif %} {% if lead and lead.example_record %}disabled{% endif %}>
+        <label class="form-check-label" for="example_record">Fictional example — never eligible for live calls</label>
+      </div>
+      {% if lead and lead.example_record %}
+      <input type="hidden" name="example_record" value="yes">
+      {% endif %}
+    </div>
+  </div>
+  <div class="mt-4 d-flex gap-2">
+    <button class="btn btn-primary" type="submit">Save lead</button>
+    <a class="btn btn-outline-secondary" href="{{ '/leads/' ~ lead.id if lead else '/leads' }}">Cancel</a>
+  </div>
+</form>
+{% endblock %}

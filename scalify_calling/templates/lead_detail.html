@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block title %}{{ lead.name }} · Scalify Agency{% endblock %}
+{% block content %}
+<p class="eyebrow">Lead {{ lead.id }}</p>
+<div class="d-flex justify-content-between flex-wrap gap-3">
+  <h1>{{ lead.name }}</h1>
+  <a class="btn btn-outline-primary" href="/leads/{{ lead.id }}/edit">Edit lead</a>
+</div>
+{% if lead.example_record %}
+<p class="alert alert-secondary">Fictional example record. It can be used in simulation and is blocked from live calls.</p>
+{% endif %}
+{% if form_error %}
+<div class="alert alert-danger">{{ form_error }}</div>
+{% endif %}
+<div class="row g-4">
+  <div class="col-lg-7">
+    <dl class="detail-grid">
+      <div><dt>Phone</dt><dd>{{ lead.phone_e164 }}</dd></div>
+      <div><dt>Number region</dt><dd>{{ lead.phone_region or "—" }} <span class="text-muted">From the country code. Not a confirmed location.</span></dd></div>
+      <div><dt>Company</dt><dd>{{ lead.company or "—" }}</dd></div>
+      <div><dt>Service</dt><dd>{{ service_label }}</dd></div>
+      <div><dt>Stated country</dt><dd>{{ lead.country or "—" }}</dd></div>
+      <div><dt>Timezone</dt><dd>{{ lead.timezone_name or "Not confirmed" }}</dd></div>
+      <div><dt>Permission</dt><dd>{{ lead.contact_permission }}{% if lead.permission_source %} · {{ lead.permission_source }}{% endif %}{% if lead.permission_date %} · {{ lead.permission_date }}{% endif %}</dd></div>
+      <div><dt>Do not contact</dt><dd>{{ "Yes" if lead.do_not_contact else "No" }}</dd></div>
+      <div><dt>Status</dt><dd>{{ status_labels.get(lead.status, lead.status) }}</dd></div>
+      <div><dt>Created</dt><dd>{{ format_utc(lead.created_at) }}</dd></div>
+      <div><dt>Updated</dt><dd>{{ format_utc(lead.updated_at) }}</dd></div>
+    </dl>
+    <h2 class="section-label">Notes</h2>
+    <p class="notes">{{ lead.notes or "No notes." }}</p>
+  </div>
+  <div class="col-lg-5">
+    <section class="panel panel-simulation">
+      <h2>Simulate a call</h2>
+      <p>This writes a labelled local record. Retell is not contacted and no credit is used.</p>
+      <form method="post" action="/leads/{{ lead.id }}/simulate">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <input type="hidden" name="client_token" value="{{ simulate_token }}">
+        <label class="form-label" for="scenario">Scenario</label>
+        <select class="form-select mb-3" id="scenario" name="scenario">
+          {% for scenario in scenarios %}
+          <option value="{{ scenario }}">{{ scenario.replace("_", " ") }}</option>
+          {% endfor %}
+        </select>
+        <button class="btn btn-primary" type="submit">Run simulated call</button>
+      </form>
+    </section>
+    <section class="panel panel-live mt-3">
+      <h2>Call this lead</h2>
+      {% if settings.dry_run %}
+      <p>Live test calls are off because DRY_RUN is true.</p>
+      {% elif blockers %}
+      <p>This lead cannot be called until every check below passes.</p>
+      <ul>{% for blocker in blockers %}<li>{{ blocker }}</li>{% endfor %}</ul>
+      {% else %}
+      <form method="post" action="/leads/{{ lead.id }}/call">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <input type="hidden" name="client_token" value="{{ live_token }}">
+        <p>This places a paid call to <strong>{{ lead.phone_e164 }}</strong> from <strong>{{ settings.retell_from_number }}</strong>.</p>
+        <p>Retell receives the name, company, and service below. Notes stay on this computer. Metadata ids are stored with the call and are not spoken context.</p>
+        <ul>
+          <li>customer_name: {{ variables.customer_name }}</li>
+          <li>company_name: {{ variables.company_name }}</li>
+          <li>service_needed: {{ variables.service_needed }}</li>
+        </ul>
+        {% if lead.phone_region and lead.phone_region != "US" %}
+        <p>This destination is outside the United States. Allowing the country here does not mean the Retell number can reach it. Confirm destination support, or use an imported number, before continuing.</p>
+        {% endif %}
+        <div class="form-check mb-3">
+          <input class="form-check-input" type="checkbox" id="confirm_paid" name="confirm_paid" value="yes" required>
+          <label class="form-check-label" for="confirm_paid">I understand this call uses paid Retell services.</label>
+        </div>
+        <button class="btn btn-danger" type="submit">Place live test call</button>
+      </form>
+      {% endif %}
+    </section>
+  </div>
+</div>
+<h2 class="section-label mt-4">Calls for this lead</h2>
+{% if calls %}
+<div class="table-responsive">
+  <table class="table">
+    <thead><tr><th>Attempt</th><th>Mode</th><th>Technical status</th><th>Interest</th></tr></thead>
+    <tbody>
+      {% for call in calls %}
+      <tr>
+        <td><a href="/calls/{{ call.id }}">{{ call.public_id }}</a></td>
+        <td><span class="badge-mode badge-{{ call.mode }}">{{ "Simulated" if call.mode == "simulation" else "Live" }}</span></td>
+        <td>{{ technical_labels.get(call.technical_status, call.technical_status) }}</td>
+        <td>{{ business_labels.get(call.interest_outcome, call.interest_outcome) }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<p class="empty-state">No calls for this lead.</p>
+{% endif %}
+{% endblock %}

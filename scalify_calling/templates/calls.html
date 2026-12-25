@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Call history · Scalify Agency{% endblock %}
+{% block content %}
+<p class="eyebrow">Call history</p>
+<h1>Call history</h1>
+<form class="row g-2 mb-4" method="get">
+  <div class="col-md-4">
+    <label class="form-label" for="mode">Mode</label>
+    <select class="form-select" id="mode" name="mode">
+      <option value="" {% if not mode %}selected{% endif %}>Simulated and live</option>
+      <option value="simulation" {% if mode == "simulation" %}selected{% endif %}>Simulated only</option>
+      <option value="live" {% if mode == "live" %}selected{% endif %}>Live only</option>
+    </select>
+  </div>
+  <div class="col-md-2 d-flex align-items-end">
+    <button class="btn btn-outline-primary" type="submit">Filter</button>
+  </div>
+</form>
+{% if calls %}
+<div class="table-responsive">
+  <table class="table align-middle">
+    <thead>
+      <tr><th>Attempt</th><th>When</th><th>Mode</th><th>Lead</th><th>Technical status</th><th>Business outcome</th><th>Duration</th></tr>
+    </thead>
+    <tbody>
+      {% for call in calls %}
+      <tr>
+        <td><a href="/calls/{{ call.id }}">{{ call.public_id }}</a></td>
+        <td>{{ format_utc(call.created_at) }}</td>
+        <td><span class="badge-mode badge-{{ call.mode }}">{{ "Simulated" if call.mode == "simulation" else "Live" }}</span></td>
+        <td>{{ call.lead.name }}</td>
+        <td>{{ technical_labels.get(call.technical_status, call.technical_status) }}</td>
+        <td>{{ business_labels.get(call.business_outcome, call.business_outcome) }}</td>
+        <td>{{ duration_label(call.duration_ms) }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<p class="empty-state">No calls in this view.</p>
+{% endif %}
+{% endblock %}

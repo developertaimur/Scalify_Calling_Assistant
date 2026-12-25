@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+{% block title %}Dashboard · Scalify Agency{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-end flex-wrap gap-3 mb-4">
+  <div>
+    <p class="eyebrow">Outbound calling</p>
+    <h1>Dashboard</h1>
+  </div>
+  <a class="btn btn-primary" href="/leads/new">Add lead</a>
+</div>
+
+<section class="mb-4">
+  <h2 class="section-label">Leads</h2>
+  <div class="row g-3">
+    <div class="col-md-4">
+      <article class="metric-card">
+        <p>All leads</p>
+        <strong>{{ metrics.lead_count }}</strong>
+      </article>
+    </div>
+    <div class="col-md-4">
+      <article class="metric-card">
+        <p>Fictional examples</p>
+        <strong>{{ metrics.example_lead_count }}</strong>
+        <span>Not eligible for live calls</span>
+      </article>
+    </div>
+  </div>
+</section>
+
+<div class="row g-4">
+  <div class="col-lg-6">
+    <section class="panel panel-simulation">
+      <h2>Simulated activity</h2>
+      <p class="panel-note">Created on this computer. These numbers are not real call results.</p>
+      <div class="row g-3">
+        <div class="col-sm-4"><article class="metric-card"><p>Calls attempted</p><strong>{{ metrics.simulated_attempts }}</strong></article></div>
+        <div class="col-sm-4"><article class="metric-card"><p>Interested leads</p><strong>{{ metrics.simulated_interested }}</strong></article></div>
+        <div class="col-sm-4"><article class="metric-card"><p>Callback requests</p><strong>{{ metrics.simulated_callbacks }}</strong><span>Not appointments</span></article></div>
+      </div>
+    </section>
+  </div>
+  <div class="col-lg-6">
+    <section class="panel panel-live">
+      <h2>Live activity</h2>
+      <p class="panel-note">Attempts sent to Retell, including failures. Nothing here is filled in from simulation.</p>
+      <div class="row g-3">
+        <div class="col-sm-4"><article class="metric-card"><p>Calls attempted</p><strong>{{ metrics.live_attempts }}</strong></article></div>
+        <div class="col-sm-4"><article class="metric-card"><p>Interested leads</p><strong>{{ metrics.live_interested }}</strong></article></div>
+        <div class="col-sm-4"><article class="metric-card"><p>Callback requests</p><strong>{{ metrics.live_callbacks }}</strong><span>Not appointments</span></article></div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<section class="mt-4">
+  <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+    <h2 class="section-label">Recent call activity</h2>
+    <a href="/calls">Full history</a>
+  </div>
+  {% if metrics.recent %}
+  <div class="table-responsive">
+    <table class="table align-middle">
+      <thead>
+        <tr><th>When</th><th>Mode</th><th>Lead</th><th>Technical status</th><th>Interest</th></tr>
+      </thead>
+      <tbody>
+        {% for call in metrics.recent %}
+        <tr>
+          <td>{{ format_utc(call.created_at) }}</td>
+          <td><span class="badge-mode badge-{{ call.mode }}">{{ "Simulated" if call.mode == "simulation" else "Live" }}</span></td>
+          <td><a href="/calls/{{ call.id }}">{{ call.lead.name }}</a></td>
+          <td>{{ technical_labels.get(call.technical_status, call.technical_status) }}</td>
+          <td>{{ business_labels.get(call.interest_outcome, call.interest_outcome) }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="empty-state">No calls yet. Add a lead and run a simulated scenario.</p>
+  {% endif %}
+</section>
+
+<section class="mt-4">
+  <h2 class="section-label">Find a lead</h2>
+  <form class="row g-2" method="get" action="/leads">
+    <div class="col-md-8">
+      <label class="form-label" for="q">Name, company, or phone</label>
+      <input class="form-control" id="q" name="q" value="{{ filters.q }}">
+    </div>
+    <div class="col-md-4 d-flex align-items-end">
+      <button class="btn btn-outline-primary" type="submit">Search leads</button>
+    </div>
+  </form>
+</section>
+
+<section class="mt-4">
+  <h2 class="section-label">Live-test configuration</h2>
+  <ul class="config-list">
+    {% for item in checklist %}
+    <li>
+      <span class="{{ 'text-success' if item.ok else 'text-danger' }}">{{ "Ready" if item.ok else "Missing" }}</span>
+      {{ item.label }} — {{ item.detail }}
+    </li>
+    {% endfor %}
+  </ul>
+  <p class="small text-muted mb-0">The API key is never shown. Enter it in the <code>.env</code> file on this computer.</p>
+</section>
+{% endblock %}
